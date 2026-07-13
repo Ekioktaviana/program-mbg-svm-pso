@@ -15,12 +15,14 @@ except Exception:
 
 
 # ===================== Elasticsearch =====================
-# ES_HOST = os.getenv("ES_HOST", "http://192.168.107.110:5031")
-ES_HOST = os.getenv("ES_HOST", "http://192.168.107.110:5041")
+ES_HOST = os.getenv("ES_HOST", "http://192.168.107.110:5031")
+# ES_HOST = os.getenv("ES_HOST", "http://192.168.107.110:5041")
 ES_USER = os.getenv("ES_USER", "ima_monitor")
 # JANGAN menuliskan password di sini. Gunakan variabel lingkungan ES_PASSWORD.
 ES_PASSWORD = os.getenv("ES_PASSWORD", "monitor2o2!")          # placeholder [PASSWORD]
 ES_INDEX = os.getenv("ES_INDEX", "ima-online-news-hot-*")
+# Mode koneksi: "kibana" (lewat proxy Konsol Kibana) atau "direct" (REST API ES :9200)
+ES_MODE = os.getenv("ES_MODE", "kibana")
 
 # Nama field pada indeks (disesuaikan dengan mapping ima-online-news-hot-*)
 FIELD_JUDUL = os.getenv("ES_FIELD_JUDUL", "title")
