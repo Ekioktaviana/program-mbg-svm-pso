@@ -140,8 +140,13 @@ elif HALAMAN == "Pemodelan":
                  f"{config.CV_FOLDS}-fold CV")
 
         if st.button("Latih Kedua Model", type="primary"):
-            X, vec = features.fit_transform(df["teks_bersih"])
-            y = df["label"].values
+            X, vec = features.fit_transform(df["teks_bersih"].astype(str).tolist())
+            y = df["label"].astype(str).to_numpy()
+            vc = pd.Series(y).value_counts()
+            if len(vc) < 2 or vc.min() < 2:
+                st.error(f"Data per kelas terlalu sedikit untuk dilatih: {vc.to_dict()}. "
+                         "Perbanyak/labeli lebih banyak data lalu ulangi.")
+                st.stop()
             ss.vectorizer = vec
             Xtr, Xte, ytr, yte = train_test_split(
                 X, y, test_size=config.TEST_SIZE,
@@ -163,8 +168,9 @@ elif HALAMAN == "Pemodelan":
             def cb(it, skor):
                 bar.progress(it / config.PSO_ITERATIONS)
                 txt.write(f"PSO iterasi {it}/{config.PSO_ITERATIONS} — akurasi CV terbaik: {skor:.4f}")
+            folds = max(2, min(config.CV_FOLDS, int(pd.Series(ytr).value_counts().min())))
             with st.spinner("Mengoptimasi SVM dengan PSO..."):
-                m2, info = modeling.latih_svm_pso(Xtr, ytr, callback=cb)
+                m2, info = modeling.latih_svm_pso(Xtr, ytr, folds=folds, callback=cb)
                 p2 = m2.predict(Xte)
             ss.hasil["SVM+PSO"] = {
                 "metrik": evaluation.evaluasi(yte, p2),
